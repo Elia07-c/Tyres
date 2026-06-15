@@ -1,0 +1,278 @@
+<div class="p-2 p-md-4" style="background-color: #f4f6f9; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #0a1931;">
+
+  <div *ngIf="messaggioFeedback" 
+       class="alert shadow-sm border-0 position-fixed top-0 start-50 translate-middle-x mt-3 text-center text-white"
+       style="z-index: 1200; width: 92%; max-width: 450px; border-radius: 12px; background-color: #0a1931;">
+    <span class="fw-semibold">⚡ {{ messaggioFeedback.testo }}</span>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-3 text-white p-3 rounded-3 shadow-sm" style="background-color: #0a1931;">
+    <div class="d-flex align-items-center">
+      <img src="logo.png" alt="Autocenter Arese Logo" style="height: 38px; max-width: 200px; object-fit: contain; filter: brightness(0) invert(1);" onerror="this.src='assets/logo.png'">
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="fw-bold small style-headline" style="color: #ffffff;">Arese Inventory</span>
+      <button class="btn btn-sm border-0 fs-5 p-1 text-white">🚪</button>
+    </div>
+  </div>
+
+  <div class="bg-white p-3 rounded-3 shadow-sm border border-light-subtle mb-3">
+    <div class="row g-2 align-items-center">
+      
+      <div class="col-12 col-md-4">
+        <div class="input-group input-group-lg">
+          <input type="text" class="form-control bg-light border-secondary-subtle text-dark fs-6" placeholder="Search by VIN, Plate, or Brand..." [(ngModel)]="testoRicerca">
+          <button class="btn border-secondary-subtle d-flex align-items-center gap-2 px-3 bg-white" type="button" (click)="avviaScansioneFiltro()">
+            <img src="qr.jpg" alt="QR" style="height: 24px; width: 24px; object-fit: contain;" onerror="this.src='assets/qr.jpg'">
+            <span class="fw-bold small text-secondary">SCAN</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <select class="form-select bg-white border-secondary-subtle fw-semibold py-2 text-dark" (change)="testoRicerca = $any($event.target).value">
+          <option value="">Tutti stati</option>
+          <option value="NUOVE">NUOVE</option>
+          <option value="USATE">USATE</option>
+          <option value="USATE BYD" selected>USATE BYD</option>
+          <option value="NUOVE BYD">NUOVE BYD</option>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-2">
+        <select class="form-select bg-white border-secondary-subtle text-secondary py-2" (change)="setFiltroStagione($any($event.target).value)">
+          <option value="ALL">Tutte stagioni</option>
+          <option value="EST">Estate</option>
+          <option value="INV">Inverno</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-4 d-flex gap-2 justify-content-md-end mt-2 mt-md-0">
+        <button class="btn text-white w-100 w-md-auto px-4 fw-semibold" style="background-color: #0a1931;" (click)="caricaDati()">Cerca</button>
+        <button class="btn text-dark border border-secondary-subtle bg-light w-100 w-md-auto px-3" (click)="stampaRangeQr()">Stampa QR</button>
+        <button class="btn text-white w-100 w-md-auto px-4" style="background-color: #6c757d;" (click)="toggleForm()">+ Nuovo</button>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-12">
+      <div class="p-3 text-white shadow-sm rounded-3 d-flex justify-content-between align-items-center" style="background-color: #0a1931;">
+        <div>
+          <div class="small text-white-50 fw-semibold" style="font-size: 0.75rem; letter-spacing: 0.5px;">TOTAL WAREHOUSE CAPACITY</div>
+          <div class="fs-2 fw-bold mt-1">{{ totaleUnitaInMagazzino }} <span class="fs-6 fw-normal text-white-50">Units</span></div>
+        </div>
+        <div class="w-25 bg-white-50 rounded-pill overflow-hidden d-none d-sm-block" style="height: 6px; background: rgba(255,255,255,0.2);">
+          <div class="bg-white h-100" style="width: 75%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border border-secondary-subtle p-3 mb-3 rounded-3 bg-white" *ngIf="mostraForm">
+    <h3 class="fs-6 fw-bold text-dark mb-2">{{ inModifica ? '✏️ Modifica Stock' : '➕ Nuovo Stock' }}</h3>
+    <div class="row g-2">
+      <div class="col-6 col-md-3"><input type="text" class="form-control bg-light border-0" placeholder="Brand" [(ngModel)]="nuovoPneumatico.brand"></div>
+      <div class="col-6 col-md-3"><input type="text" class="form-control bg-light border-0" placeholder="Modello" [(ngModel)]="nuovoPneumatico.model"></div>
+      <div class="col-6 col-md-3"><input type="text" class="form-control bg-light border-0" placeholder="Misura" [(ngModel)]="nuovoPneumatico.misura"></div>
+      <div class="col-6 col-md-3"><input type="text" class="form-control bg-light border-0" placeholder="Ubicazione" [(ngModel)]="nuovoPneumatico.ubicazione"></div>
+      <div class="col-4 col-md-2">
+        <select class="form-select bg-light border-0" [(ngModel)]="nuovoPneumatico.season">
+          <option value="EST">EST</option>
+          <option value="INV">INV</option>
+          <option value="ALL">ALL</option>
+        </select>
+      </div>
+      <div class="col-5 col-md-2">
+        <select class="form-select bg-light border-0" [(ngModel)]="nuovoPneumatico.status">
+          <option value="NUOVE">NUOVE</option>
+          <option value="USATE">USATE</option>
+          <option value="USATE BYD">USATE BYD</option>
+          <option value="NUOVE BYD">NUOVE BYD</option>
+        </select>
+      </div>
+      <div class="col-3 col-md-1"><input type="number" class="form-control bg-light border-0" placeholder="Q.tà" [(ngModel)]="nuovoPneumatico.qta"></div>
+      <div class="col-12 d-flex justify-content-end gap-2 mt-1">
+        <button type="button" class="btn btn-light btn-sm text-secondary border shadow-sm" (click)="annullaModifica()">Annulla</button>
+        <button type="button" class="btn text-white btn-sm px-3 shadow-sm" style="background-color: #0a1931;" (click)="salvaPneumatico()">Conferma</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-secondary small mb-2 fw-semibold px-1">{{ pneumaticiFiltrati.length }} pneumatici trovati</div>
+
+  <div class="d-block d-md-none">
+    <div *ngFor="let item of pneumaticiFiltrati" class="card shadow-sm border-0 rounded-3 p-3 mb-3 bg-white" style="cursor: pointer;" (click)="apriDettaglio(item)">
+      
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <span class="badge text-uppercase fw-bold px-2 py-1 bg-light text-secondary border rounded" style="font-size: 0.65rem;">{{ item.status }}</span>
+          <h4 class="fs-5 fw-bold text-uppercase m-0 mt-1" style="color: #0a1931;">{{ item.brand }}</h4>
+          <small class="text-secondary text-uppercase fw-semibold" style="font-size: 0.75rem;">{{ item.model }}</small>
+        </div>
+        <div class="text-center rounded-3 p-2 px-3 border border-secondary-subtle bg-light" style="min-width: 80px;">
+          <div class="text-secondary fw-bold" style="font-size: 0.65rem; line-height: 1; letter-spacing: 0.5px;">UNITS</div>
+          <div class="fs-2 fw-bold mt-1" style="line-height: 1; color: #0a1931;">{{ item.qta }}</div>
+        </div>
+      </div>
+
+      <div class="py-2 border-top border-bottom border-light-subtle my-2" style="font-size: 0.88rem;">
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-secondary fw-medium">SIZE SPEC</span>
+          <span class="fw-bold text-dark">{{ item.misura }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-secondary fw-medium">SEASON</span>
+          <span class="fw-bold text-dark">{{ item.season }}</span>
+        </div>
+        <div class="d-flex justify-content-between py-1">
+          <span class="text-secondary fw-medium">DOT / MM</span>
+          <span class="fw-bold text-dark">{{ item.dot || '4425' }} — {{ item.mm || 7 }}mm</span>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded border border-light-subtle mb-3" style="font-size: 0.85rem;">
+        <span class="text-secondary fw-semibold">STORAGE LOC.</span>
+        <span class="badge bg-secondary text-white px-2 py-1 fw-bold rounded">{{ item.ubicazione }}</span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center border-top border-light-subtle pt-2" (click)="$event.stopPropagation()">
+        <button class="btn btn-sm btn-light border border-secondary-subtle d-flex align-items-center gap-2 py-2 px-3" (click)="stampaQrSingolo(item)">
+          <img src="qr.jpg" alt="QR" style="height: 20px; width: 20px; object-fit: contain;" onerror="this.src='assets/qr.jpg'">
+          <span class="fw-bold text-dark" style="font-size: 0.82rem;">PRINT QR</span>
+        </button>
+
+        <div class="d-flex gap-4 fs-3 pe-1 text-secondary">
+          <span style="cursor:pointer;" title="Sposta">🔄</span>
+          <span style="cursor:pointer;" (click)="avviaModifica(item)" title="Modifica">✏️</span>
+          <span style="cursor:pointer;" (click)="eliminaPneumatico(item.id || 0)" title="Elimina">🗑️</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3 shadow-sm border border-light-subtle overflow-hidden d-none d-md-block">
+    <table class="table table-hover align-middle mb-0 text-center" style="font-size: 0.92rem;">
+      <thead class="table-light text-uppercase tracking-wider text-secondary small fw-bold border-bottom border-light-subtle">
+        <tr>
+          <th class="text-start ps-4 py-3">Brand</th>
+          <th>Model</th>
+          <th>Misura</th>
+          <th>Load/Speed</th>
+          <th>Season</th>
+          <th>DOT</th>
+          <th>MM</th>
+          <th>Status</th>
+          <th>Qta</th>
+          <th>Targa</th>
+          <th>Movimenti</th>
+          <th class="text-end pe-4">Azioni</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let item of pneumaticiFiltrati">
+          <tr class="border-bottom-0 fw-semibold text-dark" style="cursor: pointer;" (click)="apriDettaglio(item)">
+            <td class="text-start ps-4 py-3 fw-bold text-uppercase" style="color: #0a1931;">{{ item.brand }}</td>
+            <td class="text-uppercase text-secondary">{{ item.model }}</td>
+            <td>{{ item.misura }}</td>
+            <td>{{ item.loadSpeed || '103V' }}</td>
+            <td><span class="badge py-1.5 px-3 rounded-2 fw-bold text-uppercase border border-secondary-subtle bg-white text-dark">{{ item.season }}</span></td>
+            <td>{{ item.dot || '4425' }}</td>
+            <td>{{ item.mm || 7 }} mm</td>
+            <td><span class="badge text-dark text-uppercase px-2.5 py-1.5 rounded-1 border border-secondary-subtle bg-light">{{ item.status }}</span></td>
+            <td><span class="badge text-white px-3 py-2 rounded-1 fs-6" style="background-color: #0a1931;">{{ item.qta }}</span></td>
+            <td class="text-muted">-</td>
+            <td class="text-muted" (click)="$event.stopPropagation(); apriDettaglio(item)"><span class="text-decoration-underline text-primary" style="cursor:pointer;">Vedi</span></td>
+            <td class="text-end pe-4 fs-5" style="letter-spacing: 5px;" (click)="$event.stopPropagation()">
+              <span style="cursor:pointer; display: inline-flex; align-items: center; vertical-align: middle;" (click)="stampaQrSingolo(item)">
+                <img src="qr.jpg" alt="QR" style="height: 22px; width: 22px; object-fit: contain;" onerror="this.src='assets/qr.jpg'">
+              </span>
+              <span style="cursor:pointer;">🔄</span>
+              <span style="cursor:pointer;" (click)="avviaModifica(item)">✏️</span>
+              <span style="cursor:pointer;" (click)="eliminaPneumatico(item.id || 0)">🗑️</span>
+            </td>
+          </tr>
+          <tr class="table-group-divider border-bottom border-light-subtle bg-light">
+            <td colspan="12" class="text-start ps-4 py-2 bg-light text-dark" style="font-size: 0.85rem;">
+              <div class="d-flex gap-4 align-items-center">
+                <div><span class="text-secondary fw-semibold me-1">📍 Ubicazione:</span><span class="badge bg-white text-dark px-3 py-1.5 fw-bold rounded-1 border border-secondary-subtle">{{ item.ubicazione }}</span></div>
+                <div class="text-secondary"><span>📑 Note:</span><span class="ms-1 text-dark fw-normal">{{ item.note || 'Nessuna nota presente' }}</span></div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="mostraDettaglio && pneumaticoSelezionato" 
+       class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-end align-items-md-center justify-content-center" 
+       style="background: rgba(0,0,0,0.4); z-index: 1100;" 
+       (click)="chiudiDettaglio()">
+    
+    <div class="bg-white w-100 w-md-50 max-vh-85 rounded-top-4 rounded-md-3 shadow-lg overflow-auto p-4" 
+         style="max-width: 600px; animation: slideUp 0.2s ease-out;" 
+         (click)="$event.stopPropagation()">
+      
+      <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
+        <div>
+          <span class="text-uppercase small text-secondary fw-bold">Dettaglio Treno #{{ pneumaticoSelezionato.id }}</span>
+          <h3 class="fs-4 fw-bold m-0 text-uppercase" style="color: #0a1931;">{{ pneumaticoSelezionato.brand }}</h3>
+          <p class="text-secondary m-0 small">{{ pneumaticoSelezionato.model }}</p>
+        </div>
+        <button class="btn btn-light rounded-circle text-dark border fw-bold" (click)="chiudiDettaglio()">✕</button>
+      </div>
+
+      <h5 class="fs-6 fw-bold text-uppercase tracking-wider mb-2" style="color: #0a1931;">Specifiche Complete</h5>
+      <div class="row g-2 bg-light p-3 rounded-3 mb-4 border border-light-subtle text-dark" style="font-size: 0.9rem;">
+        <div class="col-6 py-1 border-bottom border-light-subtle"><strong>Misura:</strong></div>
+        <div class="col-6 py-1 text-end border-bottom border-light-subtle fw-semibold">{{ pneumaticoSelezionato.misura }}</div>
+        <div class="col-6 py-1 border-bottom border-light-subtle"><strong>Indice Carico/Velocità:</strong></div>
+        <div class="col-6 py-1 text-end border-bottom border-light-subtle">{{ pneumaticoSelezionato.loadSpeed || '103V' }}</div>
+        <div class="col-6 py-1 border-bottom border-light-subtle"><strong>Stagione:</strong></div>
+        <div class="col-6 py-1 text-end border-bottom border-light-subtle fw-semibold">{{ pneumaticoSelezionato.season }}</div>
+        <div class="col-6 py-1 border-bottom border-light-subtle"><strong>Stato Prodotto:</strong></div>
+        <div class="col-6 py-1 text-end border-bottom border-light-subtle">{{ pneumaticoSelezionato.status }}</div>
+        <div class="col-6 py-1 border-bottom border-light-subtle"><strong>DOT:</strong></div>
+        <div class="col-6 py-1 text-end border-bottom border-light-subtle">{{ pneumaticoSelezionato.dot || '4425' }}</div>
+        <div class="col-6 py-1 border-bottom border-light-subtle"><strong>Battistrada (MM):</strong></div>
+        <div class="col-6 py-1 text-end border-bottom border-light-subtle">{{ pneumaticoSelezionato.mm || 7 }} mm</div>
+        <div class="col-6 py-1 border-bottom border-light-subtle"><strong>Quantità Disponibile:</strong></div>
+        <div class="col-6 py-1 text-end border-bottom border-light-subtle fw-bold" style="color: #0a1931;">{{ pneumaticoSelezionato.qta }} Pezzi</div>
+        <div class="col-12 pt-2">
+          <strong>📍 Ubicazione Attuale:</strong>
+          <div class="mt-1 p-2 bg-white rounded border fw-bold text-center" style="font-size: 0.85rem;">{{ pneumaticoSelezionato.ubicazione }}</div>
+        </div>
+        <div class="col-12 pt-2" *ngIf="pneumaticoSelezionato.note">
+          <strong>📑 Note Interne:</strong>
+          <p class="m-0 text-secondary small bg-white p-2 rounded border mt-1">{{ pneumaticoSelezionato.note }}</p>
+        </div>
+      </div>
+
+      <h5 class="fs-6 fw-bold text-uppercase tracking-wider mb-2" style="color: #0a1931;">📋 Storico Movimenti Magazzino</h5>
+      
+      <div *ngIf="movimentiPneumatico.length === 0" class="text-center py-3 text-muted small bg-light rounded border">
+        Caricamento movimenti in corso...
+      </div>
+
+      <div *ngIf="movimentiPneumatico.length > 0" class="border-start border-2 border-secondary ms-2 ps-3">
+        <div *ngFor="let mov of movimentiPneumatico" class="mb-3 position-relative">
+          <span class="position-absolute top-0 start-0 translate-middle rounded-circle bg-white border border-2 border-dark" style="width: 12px; height: 12px; left: -16px !important; top: 6px !important;"></span>
+          <div class="small fw-bold" style="color: #0a1931;">{{ mov.data }} — <span class="text-secondary">{{ mov.tipo }}</span></div>
+          <div class="text-muted small">Operatore: <strong>{{ mov.operatore }}</strong></div>
+          <p class="m-0 text-dark bg-light p-1.5 px-2 rounded mt-1 border-start border-3 border-secondary" style="font-size: 0.82rem;">{{ mov.note }}</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div *ngIf="pneumaticiFiltrati.length === 0" class="text-center py-5 text-secondary bg-white border border-light-subtle rounded-3 mt-2">
+    Nessun pneumatico trovato corrispondente ai criteri di ricerca.
+  </div>
+
+</div>
+
+<router-outlet></router-outlet>
